@@ -2,6 +2,7 @@ namespace Car_House;
 
 public class WeatherForecast
 {
+    //This is a test
     public DateOnly Date { get; set; }
 
     public int TemperatureC { get; set; }
