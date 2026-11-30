@@ -1,94 +1,62 @@
-## Ignore Visual Studio / .NET temporary files, build results, and user-specific files
-
-# User-specific files
-*.rsuser
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-
-# User-specific files (MonoDevelop/XamarinStudio)
-*.userprefs
-
-# Mono auto generated files
-mono_crash.*
-
-# Build results
+# Build output
+bin/
+obj/
+[Bb]uild/
 [Dd]ebug/
-[Dd]ebugPublic/
 [Rr]elease/
-[Rr]eleases/
 x64/
 x86/
-[Ww][Ii][Nn]32/
-[Aa][Rr][Mm]/
-[Aa][Rr][Mm]64/
-bld/
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
+arm/
+arm64/
 
-# Visual Studio cache/options directory
+# Visual Studio / Rider / VS Code
 .vs/
-
-# JetBrains Rider
 .idea/
-*.sln.iml
-
-# VS Code
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-*.code-workspace
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
 
-# .NET Core / ASP.NET Scaffolding
-project.lock.json
-project.fragment.lock.json
+# ASP.NET / .NET
 artifacts/
-ScaffoldingReadMe.txt
-launchSettings.json.user
-
-# Test results & coverage
-[Tt]est[Rr]esult*/
-[Bb]uild[Ll]og.*
-*.VisualState.xml
-TestResult.xml
-nunit-*.xml
-coverage*.json
-coverage*.xml
-coverage*.info
-*.coverage
-*.coveragexml
-
-# NuGet Packages
+TestResults/
 *.nupkg
 *.snupkg
-**/[Pp]ackages/*
-!**/[Pp]ackages/build/
-*.nuget.props
-*.nuget.targets
+*.coverage
+*.coveragexml
+coverage/
+Generated_Code/
 
-# Publish & packaging outputs
-*.publish.xml
-*.pubxml
-*.pubxml.user
-PublishScripts/
-
-# Environment, secrets, and local databases
-.env
-.env.*
-!.env.example
-appsettings.Local.json
+# Entity Framework local artifacts
 *.db
 *.db-shm
 *.db-wal
-*.sqlite
-*.sqlite3
+*.mdf
+*.ldf
 
-# OS generated files
+# Local configuration and secrets
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+
+# Logs and temp files
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*~
+
+# OS files
 .DS_Store
 Thumbs.db
-*~
+desktop.ini
+
+Docs/*
