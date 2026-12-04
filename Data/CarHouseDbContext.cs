@@ -1,4 +1,5 @@
 ﻿using Car_House.Models;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
 namespace Car_House.Data
 {
@@ -23,6 +24,27 @@ namespace Car_House.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetForeignKeys()))
+            {
+                fk.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+
+            var cascadeTables = new[]
+            {
+                "GarageFloor",
+                "FacilitiesInGarage",
+                "UserFavorite",
+                "UserReview",
+                "ParkingSessionSnapshot"
+            };
+
+            foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetForeignKeys()))
+            {
+                if (cascadeTables.Contains(fk.DeclaringEntityType.ClrType.Name))
+                {
+                    fk.DeleteBehavior = DeleteBehavior.Cascade;
+                }
+            }
             modelBuilder.Entity<Garage>(e =>
             {
                 e.Property(g => g.GarageName).HasMaxLength(100);
@@ -47,7 +69,7 @@ namespace Car_House.Data
                 .HasKey(f => new { f.FloorNumber, f.GarageId });
 
             modelBuilder.Entity<FacilitiesInGarage>()
-                .HasKey(x => new { x.FacilitiesID, x.GarageId });
+            .HasKey(x => new { x.FacilityId, x.GarageId });
 
             modelBuilder.Entity<UserFavorite>()
                 .HasKey(x => new { x.CustomerID, x.GarageID });
@@ -213,6 +235,13 @@ namespace Car_House.Data
                     "([ActorType] = 'Staff' AND [StaffID] IS NOT NULL) OR ([ActorType] = 'System' AND [StaffID] IS NULL)"));
             });
 
+            modelBuilder.Entity<AIAlert>().HasKey(a => a.AlertId);
+            modelBuilder.Entity<ParkingSession>().HasKey(s => s.SessionID);
+            modelBuilder.Entity<ParkingSessionSnapshot>().HasKey(s => s.SnapshotID);
+            modelBuilder.Entity<GarageStaff>().HasKey(s => s.StaffId);
+            modelBuilder.Entity<Facility>().HasKey(f => f.FacilityId);
+            modelBuilder.Entity<VehicleBanned>().HasKey(b => b.BanID);
+            modelBuilder.Entity<AuditLog>().HasKey(l => l.LogID);
         }
 
 
