@@ -23,12 +23,7 @@ public class Customer
     [MaxLength(255)]
     public string? BanReason { get; set; }
 
-    // TODO (Feature 3 - Vehicles): Uncomment when implementing Vehicle
-    // public ICollection<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
-
-    // TODO (Feature 4 - Reservations): Uncomment when implementing Reservation
-    // public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
-
-    // TODO (Feature 8/9 - Reviews): Uncomment when implementing Review
-    // public ICollection<Review> Reviews { get; set; } = new List<Review>();
+    public ICollection<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
+    public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
 }

@@ -23,6 +23,5 @@ public class GarageOwner
 
     public bool IsVerified { get; set; }
 
-    // TODO (Feature 2 - Garages): Uncomment when implementing Garage
-    // public ICollection<Garage> Garages { get; set; } = new List<Garage>();
+    public ICollection<Garage> Garages { get; set; } = new List<Garage>();
 }

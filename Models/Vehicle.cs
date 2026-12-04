@@ -1,24 +1,42 @@
-// TODO (Feature 3 - Customer Vehicles): Uncomment this model, Customer.Vehicles,
-// and DbSet<Vehicle> in AppDbContext.cs when starting Feature 3.
-// Full specification: Docs/DOMAIN_MODELS.md
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
-/*
 namespace Car_House.Models;
 
 public class Vehicle
 {
+    [Key]
     public Guid Id { get; set; }
+
+    [Required]
     public Guid CustomerId { get; set; }
+
+    [ForeignKey(nameof(CustomerId))]
+    [InverseProperty(nameof(Customer.Vehicles))]
+    [DeleteBehavior(DeleteBehavior.Restrict)]
     public Customer Customer { get; set; } = null!;
 
+    [Required]
+    [MaxLength(20)]
     public string PlateNormalized { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(32)]
     public string PlateDisplay { get; set; } = string.Empty;
+
+    [MaxLength(60)]
     public string? Make { get; set; }
+
+    [MaxLength(60)]
     public string? Model { get; set; }
+
+    [MaxLength(40)]
     public string? Color { get; set; }
 
     public bool IsDefault { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
 }
-*/

@@ -10,10 +10,13 @@ public class Employee
     [Key]
     public Guid Id { get; set; }
 
-    // TODO (Feature 2 - Garages): Add [ForeignKey(nameof(GarageId))] navigation when Garage entity is enabled
     [Required]
     public Guid GarageId { get; set; }
-    // public Garage Garage { get; set; } = null!;
+
+    [ForeignKey(nameof(GarageId))]
+    [InverseProperty(nameof(Garage.Employees))]
+    [DeleteBehavior(DeleteBehavior.Restrict)]
+    public Garage Garage { get; set; } = null!;
 
     public Guid? UserId { get; set; } // Nullable until invitation is accepted
 

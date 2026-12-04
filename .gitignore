@@ -59,4 +59,5 @@ logs/
 Thumbs.db
 desktop.ini
 
-Docs/*
+# Docs (local only)
+[Dd]ocs/

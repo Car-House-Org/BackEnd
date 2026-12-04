@@ -15,11 +15,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<OtpCode> OtpCodes => Set<OtpCode>();
 
-    // TODO: Uncomment DbSets as each feature is implemented:
-    // public DbSet<Garage> Garages => Set<Garage>();                // Feature 2
-    // public DbSet<Vehicle> Vehicles => Set<Vehicle>();             // Feature 3
-    // public DbSet<Reservation> Reservations => Set<Reservation>(); // Feature 4
-    // public DbSet<Review> Reviews => Set<Review>();                // Feature 8/9
+    public DbSet<Garage> Garages => Set<Garage>();
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<Review> Reviews => Set<Review>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -60,6 +59,13 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             entity.HasIndex(e => new { e.GarageId, e.InvitedPhone })
                 .IsUnique()
                 .HasFilter("[Status] = 1 AND [InvitedPhone] IS NOT NULL");
+        });
+
+        builder.Entity<Vehicle>(entity =>
+        {
+            entity.HasIndex(v => new { v.CustomerId, v.PlateNormalized })
+                .IsUnique()
+                .HasFilter("[IsActive] = 1");
         });
     }
 }
