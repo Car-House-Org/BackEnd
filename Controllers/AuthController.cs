@@ -62,7 +62,7 @@ namespace Car_House.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return Unauthorized(new { error = ex.Message });
             }
 
         }
