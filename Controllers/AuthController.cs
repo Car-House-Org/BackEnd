@@ -42,5 +42,30 @@ namespace Car_House.Controllers
                 return Unauthorized(new { error = ex.Message }); // 401
             }
         }
+
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
+        {
+            try
+            {
+                var deviceInfo = Request.Headers.UserAgent.ToString();
+                var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+                var response = await authService.LoginAsync(loginDto, deviceInfo, ipAddress);
+
+                return Ok(response);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+
+        }
+
     }
 }

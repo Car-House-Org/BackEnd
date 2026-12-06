@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Car_House.Models.Enums;
 
 namespace Car_House.Services;
 
@@ -23,6 +24,86 @@ public class AuthService : IAuthService
         this.dbContext = dbContext;
         this.tokenService = tokenService;
         this.jwt = jwt.Value;
+    }
+
+    public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto, string? deviceInfo, string? ipAddress)
+    {
+        var (type, normalized) = IdentifierHelper.Parse(loginDto.Identifier);
+
+        if (type == IdentifierType.Invalid)
+            throw new ArgumentException("Please Enter a valid Email or Phone Number");
+
+
+        AppUser? user = type == IdentifierType.Email
+            ? await dbContext.Users
+                    .Include(u => u.CustomerProfile)
+                    .FirstOrDefaultAsync(u => u.NormalizedEmail == userManager.NormalizeEmail(normalized))
+            : await dbContext.Users
+                    .Include(u => u.CustomerProfile)
+                    .FirstOrDefaultAsync(u => u.PhoneNumber == normalized);
+
+
+        if (user is null)
+            throw new UnauthorizedAccessException("Invalid email/phone or password");
+
+
+        if (user.AccountStatus != AccountStatus.Active)
+            throw new UnauthorizedAccessException("your Account is currently locked or disabled");
+
+        if (await userManager.IsLockedOutAsync(user))
+            throw new UnauthorizedAccessException("Too many failed attempts. please try again later.");
+
+        if (user.CustomerProfile?.IsBanned == true)
+            throw new UnauthorizedAccessException("Your account has been Banned");
+
+        var validPassword = await userManager.CheckPasswordAsync(user, loginDto.Password);
+
+        if (!validPassword)
+        {
+            await userManager.AccessFailedAsync(user); // increments failed count for lockout
+
+            throw new UnauthorizedAccessException("Invalid email/phone or password");
+
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+
+
+        var roles = await userManager.GetRolesAsync(user);
+
+        if (roles.Count == 0)
+            throw new UnauthorizedAccessException("Account has no assigned role");
+
+
+        var (accessToken, expiresAtUtc) = tokenService.GenerateAccessToken(user, roles);
+        var (rawRefreshToken, refreshtokenHash) = tokenService.GenerateRefreshToken();
+
+
+        dbContext.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = refreshtokenHash,
+            DeviceInfo = deviceInfo,
+            IpAddress = ipAddress,
+            ExpiresAtUtc = DateTime.UtcNow.AddDays(jwt.RefreshTokenDays),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        user.LastLoginAtUtc = DateTime.UtcNow;
+        await dbContext.SaveChangesAsync();
+
+        return new AuthResponseDto
+        {
+            UserId = user.Id,
+            CustomerId = user.CustomerProfile?.Id,
+            FullName = user.FullName,
+            Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
+            Roles = roles,
+            AccessToken = accessToken,
+            AccessTokenExpiresAtUtc = expiresAtUtc,
+            RefreshToken = rawRefreshToken
+        };
     }
 
     public async Task<AuthResponseDto> RegisterCustomerAsync(RegisterCustomerDto registerCustomerDto, string? deviceInfo, string? ipAddress)

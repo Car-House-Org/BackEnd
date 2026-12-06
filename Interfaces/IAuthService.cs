@@ -6,4 +6,7 @@ namespace Car_House.Interfaces;
 public interface IAuthService
 {
     Task<AuthResponseDto> RegisterCustomerAsync(RegisterCustomerDto registerCustomerDto, string? deviceInfo, string? ipAddress);
+
+    Task<AuthResponseDto> LoginAsync(LoginDto loginDto, string? deviceInfo, string? ipAddress);
+
 }
