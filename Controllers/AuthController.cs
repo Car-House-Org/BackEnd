@@ -67,5 +67,31 @@ namespace Car_House.Controllers
 
         }
 
+
+        [HttpPost("google")]
+        public async Task<IActionResult> GoogleAuth([FromBody] GoogleAuthDto googleAuthDto)
+        {
+            try
+            {
+                var deviceInfo = Request.Headers.UserAgent.ToString();
+                var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+                var response = await authService.GoogleAuthAsync(googleAuthDto, deviceInfo, ipAddress);
+
+                return Ok(response);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { error = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { error = ex.Message });
+            }
+        }
     }
 }

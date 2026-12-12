@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Car_House.Models.Enums;
+using Google.Apis.Auth;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 
 namespace Car_House.Services;
 
@@ -17,13 +19,167 @@ public class AuthService : IAuthService
     private readonly AppDbContext dbContext;
     private readonly ITokenService tokenService;
     private readonly JwtOptions jwt;
+    private readonly GoogleAuthOptions googleAuth;
 
-    public AuthService(UserManager<AppUser> userManager, AppDbContext dbContext, ITokenService tokenService, IOptions<JwtOptions> jwt)
+
+
+    public AuthService(UserManager<AppUser> userManager, AppDbContext dbContext, ITokenService tokenService, IOptions<JwtOptions> jwt, IOptions<GoogleAuthOptions> googleAuth)
     {
         this.userManager = userManager;
         this.dbContext = dbContext;
         this.tokenService = tokenService;
         this.jwt = jwt.Value;
+        this.googleAuth = googleAuth.Value;
+    }
+
+    public async Task<AuthResponseDto> GoogleAuthAsync(GoogleAuthDto googleAuthDto, string? deviceInfo, string? ipAddress)
+    {
+        if (googleAuth.AllowedClientIds is null || googleAuth.AllowedClientIds.Length == 0)
+            throw new InvalidOperationException("Google authentication is not configured on the server.");
+
+
+        GoogleJsonWebSignature.Payload payload;
+        try
+        {
+            var settings = new GoogleJsonWebSignature.ValidationSettings
+            {
+                Audience = googleAuth.AllowedClientIds
+            };
+            payload = await GoogleJsonWebSignature.ValidateAsync(googleAuthDto.IdToken, settings);
+        }
+        catch (InvalidJwtException)
+        {
+            throw new UnauthorizedAccessException("Invalid or expired Google token.");
+        }
+
+        if (string.IsNullOrWhiteSpace(payload.Email) || !payload.EmailVerified)
+            throw new UnauthorizedAccessException("Google account email is not verified.");
+
+        var normalizedEmail = payload.Email.Trim().ToLower();
+
+        var user = await userManager.FindByLoginAsync("Google", payload.Subject);
+
+        if (user is not null)
+        {
+            var existingCustomer = await dbContext.Customers.FirstOrDefaultAsync(c => c.UserId == user.Id);
+
+            if (user.AccountStatus != AccountStatus.Active)
+                throw new UnauthorizedAccessException("Your account is currently locked or disabled.");
+
+            if (await userManager.IsLockedOutAsync(user))
+                throw new UnauthorizedAccessException("Too many failed attempts. Please try again later.");
+
+            if (existingCustomer?.IsBanned == true)
+                throw new UnauthorizedAccessException("Your account has been banned.");
+
+            var existingRoles = await userManager.GetRolesAsync(user);
+
+            if (existingRoles.Count == 0)
+                throw new UnauthorizedAccessException("Account has no assigned role");
+
+            var (loginAccessToken, loginExpiresAt) = tokenService.GenerateAccessToken(user, existingRoles);
+            var (loginRawRefresh, loginRefreshHash) = tokenService.GenerateRefreshToken();
+
+            dbContext.RefreshTokens.Add(new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = loginRefreshHash,
+                DeviceInfo = deviceInfo,
+                IpAddress = ipAddress,
+                ExpiresAtUtc = DateTime.UtcNow.AddDays(jwt.RefreshTokenDays),
+                CreatedAtUtc = DateTime.UtcNow
+            });
+
+            user.LastLoginAtUtc = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync();
+
+            return new AuthResponseDto
+            {
+                UserId = user.Id,
+                CustomerId = existingCustomer?.Id,
+                FullName = user.FullName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                Roles = existingRoles,
+                AccessToken = loginAccessToken,
+                AccessTokenExpiresAtUtc = loginExpiresAt,
+                RefreshToken = loginRawRefresh
+            };
+        }
+
+
+        if (await userManager.FindByEmailAsync(normalizedEmail) is not null)
+            throw new InvalidOperationException("An Account with this email already exists. Please sign in with your password");
+
+        var fullName = !string.IsNullOrWhiteSpace(payload.Name) ? payload.Name.Trim() : normalizedEmail.Split('@')[0];
+
+        if (fullName.Length > 120)
+            fullName = fullName[..120];
+
+        user = new AppUser
+        {
+            FullName = fullName,
+            UserName = normalizedEmail,
+            Email = normalizedEmail,
+            EmailConfirmed = true, // Verified by Google
+            CreatedAtUtc = DateTime.UtcNow,
+            LastLoginAtUtc = DateTime.UtcNow
+        };
+
+        await using var tx = await dbContext.Database.BeginTransactionAsync();
+
+        var createResult = await userManager.CreateAsync(user); // passwordless (passwordHash = null)
+
+        if (!createResult.Succeeded)
+        {
+            var errors = string.Join("; ", createResult.Errors.Select(e => e.Description));
+            throw new ArgumentException(errors);
+        }
+
+        var loginResult = await userManager.AddLoginAsync(
+            user,
+            new UserLoginInfo("Google", payload.Subject, "Google")
+        );
+
+        if (!loginResult.Succeeded)
+            throw new Exception("Failed to link Google account.");
+
+        var roleResult = await userManager.AddToRoleAsync(user, Roles.Customer);
+        if (!roleResult.Succeeded)
+            throw new Exception("Failed to assign customer role.");
+
+        var customer = new Customer { UserId = user.Id };
+        dbContext.Customers.Add(customer);
+        var roles = new List<string> { Roles.Customer };
+
+        var (accessToken, expiresAtUtc) = tokenService.GenerateAccessToken(user, roles);
+        var (rawRefreshToken, refreshtokenHash) = tokenService.GenerateRefreshToken();
+
+        dbContext.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = refreshtokenHash,
+            DeviceInfo = deviceInfo,
+            IpAddress = ipAddress,
+            ExpiresAtUtc = DateTime.UtcNow.AddDays(jwt.RefreshTokenDays),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await dbContext.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        return new AuthResponseDto
+        {
+            UserId = user.Id,
+            CustomerId = customer.Id,
+            FullName = user.FullName,
+            Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
+            Roles = roles,
+            AccessToken = accessToken,
+            AccessTokenExpiresAtUtc = expiresAtUtc,
+            RefreshToken = rawRefreshToken
+        };
     }
 
     public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto, string? deviceInfo, string? ipAddress)

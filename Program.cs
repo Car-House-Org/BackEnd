@@ -32,7 +32,12 @@ builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
 }).AddEntityFrameworkStores<AppDbContext>().AddDefaultTokenProviders();
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.Configure<GoogleAuthOptions>((builder.Configuration.GetSection("GoogleAuth")));
+
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>();
+
+
+
 
 builder.Services.AddAuthentication(options =>
 {
@@ -59,8 +64,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 
-
-await RoleSeeder.SeedRolesAsync(app.Services);
+// remove the comment if you havent put the roles in database
+// await RoleSeeder.SeedRolesAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
