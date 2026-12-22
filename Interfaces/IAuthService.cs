@@ -11,4 +11,7 @@ public interface IAuthService
 
     Task<AuthResponseDto> GoogleAuthAsync(GoogleAuthDto googleAuthDto, string? deviceInfo, string? ipAddress);
 
+    Task<AuthResponseDto> RefreshTokenAsync(RefreshTokenDto refreshTokenDto, string? deviceInfo, string? ipAddress);
+
+    Task LogoutAsync(RefreshTokenDto refreshTokenDto, Guid userId);
 }
