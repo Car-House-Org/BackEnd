@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Car_House.Models;
 
 [Index(nameof(ReferenceCode), IsUnique = true)]
+[Index(nameof(CustomerId), nameof(Status), nameof(ScheduledStartUtc))]
 [Index(nameof(GarageId), nameof(Status), nameof(ScheduledStartUtc), nameof(CapacityHoldEndUtc))]
 [Index(nameof(Status), nameof(GracePeriodEndsUtc))]
 public class Reservation
@@ -79,6 +80,14 @@ public class Reservation
 
     [Precision(10, 2)]
     public decimal RequiredDepositAmount { get; set; }
+
+    [Precision(10, 2)]
+    public decimal DepositPaidAmount { get; set; }
+
+    [Precision(10, 2)]
+    public decimal RefundedAmount { get; set; }
+
+    public DateTime? RefundedAtUtc { get; set; }
 
     public DepositOutcome DepositOutcome { get; set; } = DepositOutcome.Pending;
     public ReservationStatus Status { get; set; } = ReservationStatus.PendingPayment;

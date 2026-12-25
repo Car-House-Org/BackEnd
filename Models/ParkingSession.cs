@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Car_House.Models;
 
 [Index(nameof(GarageId), nameof(ActualEntryUtc), nameof(Status))]
+[Index(nameof(CustomerId), nameof(Status), nameof(ActualEntryUtc))]
 public class ParkingSession
 {
     [Key]

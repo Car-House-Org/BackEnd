@@ -30,6 +30,9 @@ public class Garage
     [MaxLength(300)]
     public string Address { get; set; } = string.Empty;
 
+    [MaxLength(100)]
+    public string? City { get; set; }
+
     [MaxLength(2048)]
     public string? PhotoUrl { get; set; }
 

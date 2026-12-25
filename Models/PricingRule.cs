@@ -38,6 +38,12 @@ public class PricingRule
     [Precision(10, 2)]
     public decimal DepositValue { get; set; }
 
+    // Cancellation policy (drives "Free cancellation available. Your deposit will be refunded...")
+    public int FreeCancellationWindowMinutes { get; set; } = 60; // Minutes before ScheduledStartUtc; 0 = free anytime before start
+
+    [Precision(5, 2)]
+    public decimal LateCancellationFeePercent { get; set; } // 0..100% fee when cancelled inside the cutoff window
+
     public bool IsActive { get; set; } = true;
     public DateTime EffectiveFromUtc { get; set; } = DateTime.UtcNow;
     public DateTime? EffectiveToUtc { get; set; }
