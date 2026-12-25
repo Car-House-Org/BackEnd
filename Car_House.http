@@ -1,6 +1,40 @@
 @Car_House_HostAddress = http://localhost:5107
+@accessToken = YOUR_ACCESS_TOKEN
+@refreshToken = YOUR_REFRESH_TOKEN
 
-GET {{Car_House_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Register Customer
+POST {{Car_House_HostAddress}}/api/auth/register/customer
+Content-Type: application/json
 
-###
+{
+  "firstName": "Michel",
+  "lastName": "Louis",
+  "identifier": "michel@example.com",
+  "password": "Password123"
+}
+
+### 2. Login
+POST {{Car_House_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "michel@example.com",
+  "password": "Password123"
+}
+
+### 3. Refresh Access Token (rotates refresh token)
+POST {{Car_House_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 4. Logout (revokes refresh token)
+POST {{Car_House_HostAddress}}/api/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}

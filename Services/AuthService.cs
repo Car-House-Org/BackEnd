@@ -340,4 +340,131 @@ public class AuthService : IAuthService
         };
 
     }
+
+    public async Task<AuthResponseDto> RefreshTokenAsync(RefreshTokenDto refreshTokenDto, string? deviceInfo, string? ipAddress)
+    {
+        if (string.IsNullOrWhiteSpace(refreshTokenDto.RefreshToken))
+            throw new ArgumentException("Refresh token is required.");
+
+        var incomingHash = tokenService.HashToken(refreshTokenDto.RefreshToken.Trim());
+
+        var storedToken = await dbContext.RefreshTokens
+            .Include(rt => rt.User)
+                .ThenInclude(u => u.CustomerProfile)
+            .SingleOrDefaultAsync(rt => rt.TokenHash == incomingHash);
+
+        if (storedToken is null)
+            throw new UnauthorizedAccessException("Invalid refresh token.");
+
+        if (storedToken.IsRevoked)
+        {
+            if (storedToken.ReplacedByTokenId.HasValue)
+            {
+                var reuseDetectedAt = DateTime.UtcNow;
+                var activeTokens = await dbContext.RefreshTokens
+                    .Where(rt => rt.UserId == storedToken.UserId && rt.RevokedAtUtc == null && rt.ExpiresAtUtc > reuseDetectedAt)
+                    .ToListAsync();
+
+                foreach (var token in activeTokens)
+                {
+                    token.RevokedAtUtc = reuseDetectedAt;
+                }
+
+                if (activeTokens.Count > 0)
+                {
+                    await dbContext.SaveChangesAsync();
+                }
+
+                throw new UnauthorizedAccessException("Refresh token reuse detected. All active sessions have been revoked. Please sign in again.");
+            }
+
+            throw new UnauthorizedAccessException("Refresh token has been revoked. Please sign in again.");
+        }
+
+        if (storedToken.IsExpired)
+            throw new UnauthorizedAccessException("Refresh token has expired. Please sign in again.");
+
+        var user = storedToken.User;
+
+        if (user.AccountStatus != AccountStatus.Active)
+            throw new UnauthorizedAccessException("Your account is currently locked or disabled.");
+
+        if (await userManager.IsLockedOutAsync(user))
+            throw new UnauthorizedAccessException("Too many failed attempts. Please try again later.");
+
+        if (user.CustomerProfile?.IsBanned == true)
+            throw new UnauthorizedAccessException("Your account has been banned.");
+
+        var roles = await userManager.GetRolesAsync(user);
+
+        if (roles.Count == 0)
+            throw new UnauthorizedAccessException("Account has no assigned role.");
+
+        var now = DateTime.UtcNow;
+        var (newAccessToken, accessTokenExpiresAtUtc) = tokenService.GenerateAccessToken(user, roles);
+        var (newRawRefreshToken, newRefreshTokenHash) = tokenService.GenerateRefreshToken();
+
+        var resolvedDeviceInfo = string.IsNullOrWhiteSpace(deviceInfo) ? storedToken.DeviceInfo : deviceInfo;
+        if (resolvedDeviceInfo?.Length > 256)
+            resolvedDeviceInfo = resolvedDeviceInfo[..256];
+
+        var resolvedIpAddress = string.IsNullOrWhiteSpace(ipAddress) ? storedToken.IpAddress : ipAddress;
+        if (resolvedIpAddress?.Length > 45)
+            resolvedIpAddress = resolvedIpAddress[..45];
+
+        var newRefreshToken = new RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            TokenHash = newRefreshTokenHash,
+            DeviceInfo = resolvedDeviceInfo,
+            IpAddress = resolvedIpAddress,
+            ExpiresAtUtc = now.AddDays(jwt.RefreshTokenDays),
+            CreatedAtUtc = now
+        };
+
+        await using var tx = await dbContext.Database.BeginTransactionAsync();
+
+        dbContext.RefreshTokens.Add(newRefreshToken);
+
+        storedToken.RevokedAtUtc = now;
+        storedToken.ReplacedByTokenId = newRefreshToken.Id;
+        storedToken.ReplacedByToken = newRefreshToken;
+
+        await dbContext.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        return new AuthResponseDto
+        {
+            UserId = user.Id,
+            CustomerId = user.CustomerProfile?.Id,
+            FullName = user.FullName,
+            Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
+            Roles = roles,
+            AccessToken = newAccessToken,
+            AccessTokenExpiresAtUtc = accessTokenExpiresAtUtc,
+            RefreshToken = newRawRefreshToken
+        };
+    }
+
+    public async Task LogoutAsync(RefreshTokenDto refreshTokenDto, Guid userId)
+    {
+        if (string.IsNullOrWhiteSpace(refreshTokenDto.RefreshToken))
+            throw new ArgumentException("Refresh token is required.");
+
+        var incomingHash = tokenService.HashToken(refreshTokenDto.RefreshToken.Trim());
+
+        var storedToken = await dbContext.RefreshTokens
+            .SingleOrDefaultAsync(rt => rt.TokenHash == incomingHash);
+
+        if (storedToken is null || storedToken.UserId != userId)
+            throw new UnauthorizedAccessException("Invalid refresh token.");
+
+        if (!storedToken.IsRevoked)
+        {
+            storedToken.RevokedAtUtc = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync();
+        }
+    }
 }

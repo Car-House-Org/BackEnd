@@ -61,3 +61,6 @@ desktop.ini
 
 # Docs (local only)
 [Dd]ocs/
+
+graphify-out/
+.agents/
