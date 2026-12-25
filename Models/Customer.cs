@@ -25,5 +25,9 @@ public class Customer
 
     public ICollection<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+    public ICollection<ParkingSession> ParkingSessions { get; set; } = new List<ParkingSession>();
+    public ICollection<Payment> Payments { get; set; } = new List<Payment>();
+    public ICollection<SavedPaymentMethod> SavedPaymentMethods { get; set; } = new List<SavedPaymentMethod>();
+    public ICollection<CustomerFavoriteGarage> FavoriteGarages { get; set; } = new List<CustomerFavoriteGarage>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
 }

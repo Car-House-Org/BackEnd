@@ -29,8 +29,16 @@ public class Review
     [Required]
     public Guid ParkingSessionId { get; set; }
 
+    [ForeignKey(nameof(ParkingSessionId))]
+    [InverseProperty(nameof(Models.ParkingSession.Review))]
+    [DeleteBehavior(DeleteBehavior.Restrict)]
+    public ParkingSession ParkingSession { get; set; } = null!;
+
     [Range(1, 5)]
     public byte Rating { get; set; } // 1..5
+
+    [MaxLength(250)]
+    public string? Tags { get; set; } // Quick feedback chips (e.g., "Fast Smart Gate,Clean & Covered,Fair Price")
 
     [MaxLength(1000)]
     public string? Comment { get; set; }

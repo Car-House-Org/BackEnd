@@ -39,4 +39,5 @@ public class Vehicle
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+    public ICollection<ParkingSession> ParkingSessions { get; set; } = new List<ParkingSession>();
 }
