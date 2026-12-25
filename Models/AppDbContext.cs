@@ -29,6 +29,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
     public DbSet<SavedPaymentMethod> SavedPaymentMethods => Set<SavedPaymentMethod>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -76,6 +77,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             entity.HasIndex(v => new { v.CustomerId, v.PlateNormalized })
                 .IsUnique()
                 .HasFilter("[IsActive] = 1");
+
+            entity.HasIndex(v => v.CustomerId)
+                .IsUnique()
+                .HasFilter("[IsActive] = 1 AND [IsDefault] = 1");
         });
 
         builder.Entity<PricingRule>(entity =>
@@ -112,6 +117,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             entity.HasIndex(spm => new { spm.CustomerId, spm.ProviderName, spm.ProviderPaymentMethodToken })
                 .IsUnique()
                 .HasFilter("[IsActive] = 1");
+
+            entity.HasIndex(spm => spm.CustomerId)
+                .IsUnique()
+                .HasFilter("[IsActive] = 1 AND [IsDefault] = 1");
         });
 
         builder.Entity<Payment>(entity =>

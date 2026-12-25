@@ -28,7 +28,7 @@ public class SavedPaymentMethod
 
     [Required]
     [MaxLength(30)]
-    public string CardBrand { get; set; } = string.Empty; // e.g., Visa, Mastercard
+    public string CardBrand { get; set; } = string.Empty; // e.g., Visa, Mastercard, Meeza
 
     [Required]
     [MaxLength(4)]
@@ -45,7 +45,10 @@ public class SavedPaymentMethod
 
     public bool IsDefault { get; set; }
     public bool IsActive { get; set; } = true;
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
+    public DateTime? DeactivatedAtUtc { get; set; }
 
     public ICollection<Payment> Payments { get; set; } = new List<Payment>();
 }
