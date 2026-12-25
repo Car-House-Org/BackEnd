@@ -1,15 +1,18 @@
 @Car_House_HostAddress = http://localhost:5107
 @accessToken = YOUR_ACCESS_TOKEN
 @refreshToken = YOUR_REFRESH_TOKEN
+@paymentMethodId = 00000000-0000-0000-0000-000000000000
+@garageId = 00000000-0000-0000-0000-000000000000
+@notificationId = 00000000-0000-0000-0000-000000000000
 
 ### 1. Register Customer
 POST {{Car_House_HostAddress}}/api/auth/register/customer
 Content-Type: application/json
 
 {
-  "firstName": "Michel",
-  "lastName": "Louis",
-  "identifier": "michel@example.com",
+  "firstName": "Hisham",
+  "lastName": "Nasser",
+  "identifier": "hisham@gmail.com",
   "password": "Password123"
 }
 
@@ -18,11 +21,11 @@ POST {{Car_House_HostAddress}}/api/auth/login
 Content-Type: application/json
 
 {
-  "identifier": "michel@example.com",
+  "identifier": "hisham@gmail.com",
   "password": "Password123"
 }
 
-### 3. Refresh Access Token (rotates refresh token)
+### 3. Refresh Access Token
 POST {{Car_House_HostAddress}}/api/auth/refresh
 Content-Type: application/json
 
@@ -30,7 +33,7 @@ Content-Type: application/json
   "refreshToken": "{{refreshToken}}"
 }
 
-### 4. Logout (revokes refresh token)
+### 4. Logout
 POST {{Car_House_HostAddress}}/api/auth/logout
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
@@ -38,3 +41,99 @@ Content-Type: application/json
 {
   "refreshToken": "{{refreshToken}}"
 }
+
+### 5. Get My Profile
+GET {{Car_House_HostAddress}}/api/profile
+Authorization: Bearer {{accessToken}}
+
+### 6. Edit Profile
+PUT {{Car_House_HostAddress}}/api/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Hisham",
+  "lastName": "Nasser",
+  "phoneNumber": "1012345678",
+  "dateOfBirth": "2005-09-01"
+}
+
+### 7. Update Preferences (Dark Mode & Language)
+PATCH {{Car_House_HostAddress}}/api/profile/preferences
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "preferredLanguage": "en",
+  "prefersDarkMode": true
+}
+
+### 8. Change Password
+POST {{Car_House_HostAddress}}/api/profile/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Password123",
+  "newPassword": "NewPassword123",
+  "confirmNewPassword": "NewPassword123"
+}
+
+### 9. List Saved Payment Methods
+GET {{Car_House_HostAddress}}/api/payment-methods
+Authorization: Bearer {{accessToken}}
+
+### 10. Add New Card (Visa / Mastercard / Meeza auto-detected)
+POST {{Car_House_HostAddress}}/api/payment-methods
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "cardNumber": "5078 1234 5678 4242",
+  "cardholderName": "Hisham Nasser",
+  "expiryDate": "08/28",
+  "setAsDefault": true
+}
+
+### 11. Edit Saved Card
+PUT {{Car_House_HostAddress}}/api/payment-methods/{{paymentMethodId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "cardholderName": "Hisham Nasser",
+  "expiryDate": "09/29",
+  "setAsDefault": true
+}
+
+### 12. Set Default Card
+PATCH {{Car_House_HostAddress}}/api/payment-methods/{{paymentMethodId}}/default
+Authorization: Bearer {{accessToken}}
+
+### 13. Delete Card
+DELETE {{Car_House_HostAddress}}/api/payment-methods/{{paymentMethodId}}
+Authorization: Bearer {{accessToken}}
+
+### 14. Get Favorite Garages
+GET {{Car_House_HostAddress}}/api/profile/favorite-garages?lat=30.1187&lng=31.6089
+Authorization: Bearer {{accessToken}}
+
+### 15. Add / Remove Favorite Garage
+POST {{Car_House_HostAddress}}/api/profile/favorite-garages/{{garageId}}
+Authorization: Bearer {{accessToken}}
+
+###
+DELETE {{Car_House_HostAddress}}/api/profile/favorite-garages/{{garageId}}
+Authorization: Bearer {{accessToken}}
+
+### 16. Get Notifications & Mark Read
+GET {{Car_House_HostAddress}}/api/profile/notifications
+Authorization: Bearer {{accessToken}}
+
+###
+PATCH {{Car_House_HostAddress}}/api/profile/notifications/{{notificationId}}/read
+Authorization: Bearer {{accessToken}}
+
+###
+PATCH {{Car_House_HostAddress}}/api/profile/notifications/read-all
+Authorization: Bearer {{accessToken}}

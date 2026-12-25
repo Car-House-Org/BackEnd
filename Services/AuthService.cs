@@ -116,9 +116,17 @@ public class AuthService : IAuthService
         if (fullName.Length > 120)
             fullName = fullName[..120];
 
+        var firstName = !string.IsNullOrWhiteSpace(payload.GivenName) ? payload.GivenName.Trim() : null;
+        var lastName = !string.IsNullOrWhiteSpace(payload.FamilyName) ? payload.FamilyName.Trim() : null;
+        if (firstName?.Length > 60) firstName = firstName[..60];
+        if (lastName?.Length > 60) lastName = lastName[..60];
+
         user = new AppUser
         {
             FullName = fullName,
+            FirstName = firstName,
+            LastName = lastName,
+            ProfilePictureUrl = !string.IsNullOrWhiteSpace(payload.Picture) && payload.Picture.Length <= 2048 ? payload.Picture : null,
             UserName = normalizedEmail,
             Email = normalizedEmail,
             EmailConfirmed = true, // Verified by Google
@@ -280,9 +288,14 @@ public class AuthService : IAuthService
 
 
 
+        var firstName = registerCustomerDto.FirstName.Trim();
+        var lastName = registerCustomerDto.LastName.Trim();
+
         var user = new AppUser
         {
-            FullName = $"{registerCustomerDto.FirstName.Trim()} {registerCustomerDto.LastName.Trim()}",
+            FullName = $"{firstName} {lastName}",
+            FirstName = firstName,
+            LastName = lastName,
             UserName = normalized,
             Email = type == IdentifierType.Email ? normalized : null,
             PhoneNumber = type == IdentifierType.Phone ? normalized : null,
