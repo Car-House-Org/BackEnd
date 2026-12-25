@@ -41,12 +41,19 @@ namespace Car_House.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -55,6 +62,10 @@ namespace Car_House.Migrations
 
                     b.Property<DateTime?>("LastLoginAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -80,11 +91,26 @@ namespace Car_House.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("PrefersDarkMode")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ProfilePictureUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
@@ -132,6 +158,24 @@ namespace Car_House.Migrations
                         .IsUnique();
 
                     b.ToTable("Customers");
+                });
+
+            modelBuilder.Entity("Car_House.Models.CustomerFavoriteGarage", b =>
+                {
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CustomerId", "GarageId");
+
+                    b.HasIndex("GarageId");
+
+                    b.ToTable("CustomerFavoriteGarages");
                 });
 
             modelBuilder.Entity("Car_House.Models.Employee", b =>
@@ -208,6 +252,32 @@ namespace Car_House.Migrations
                     b.ToTable("Employees");
                 });
 
+            modelBuilder.Entity("Car_House.Models.Facility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IconKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Facilities");
+                });
+
             modelBuilder.Entity("Car_House.Models.Garage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -219,9 +289,16 @@ namespace Car_House.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<byte>("ApprovalStatus")
+                        .HasColumnType("tinyint");
+
                     b.Property<decimal?>("AverageRating")
                         .HasPrecision(3, 2)
                         .HasColumnType("decimal(3,2)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
@@ -229,6 +306,9 @@ namespace Car_House.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ExitGracePeriodMinutes")
+                        .HasColumnType("int");
 
                     b.Property<int>("GracePeriodMinutes")
                         .HasColumnType("int");
@@ -241,6 +321,9 @@ namespace Car_House.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("decimal(9,6)");
 
+                    b.Property<int>("MaxGraceExtensionMinutes")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -249,11 +332,28 @@ namespace Car_House.Migrations
                     b.Property<int>("OccupiedCount")
                         .HasColumnType("int");
 
+                    b.Property<byte>("OperationalStatus")
+                        .HasColumnType("tinyint");
+
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("ReviewCount")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -276,7 +376,98 @@ namespace Car_House.Migrations
 
                     b.HasIndex("OwnerId");
 
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("ApprovalStatus", "OperationalStatus", "Latitude", "Longitude");
+
                     b.ToTable("Garages");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageFacility", b =>
+                {
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("GarageId", "FacilityId");
+
+                    b.HasIndex("FacilityId");
+
+                    b.ToTable("GarageFacilities");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageFloor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("FloorCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FloorNumber")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMarkedFullByStaff")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GarageId", "FloorNumber")
+                        .IsUnique();
+
+                    b.ToTable("GarageFloors");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageOperatingHours", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeOnly?>("CloseTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("IntervalIndex")
+                        .HasColumnType("tinyint");
+
+                    b.Property<bool>("Is24Hours")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly?>("OpenTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("SpansOvernight")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GarageId", "DayOfWeek", "IntervalIndex")
+                        .IsUnique();
+
+                    b.ToTable("GarageOperatingHours");
                 });
 
             modelBuilder.Entity("Car_House.Models.GarageOwner", b =>
@@ -301,6 +492,66 @@ namespace Car_House.Migrations
                         .IsUnique();
 
                     b.ToTable("GarageOwners");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Channel")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RecipientAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<Guid?>("RecipientUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RelatedEntityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RelatedEntityType")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<DateTime?>("SentAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientUserId", "IsRead", "CreatedAtUtc");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("Car_House.Models.OtpCode", b =>
@@ -339,6 +590,290 @@ namespace Car_House.Migrations
                     b.HasIndex("PhoneNumber", "CreatedAtUtc");
 
                     b.ToTable("OtpCodes");
+                });
+
+            modelBuilder.Entity("Car_House.Models.ParkingSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ActualEntryUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ActualExitUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("BalanceDue")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int?>("BilledMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("CalculatedFee")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("DepositCredited")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<byte>("EntrySource")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("ExitAuthorizedUntilUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte?>("ExitSource")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("ExpectedEndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ExtensionMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("FloorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PlateNormalized")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("PricingRuleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PricingSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RawCapturedPlate")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("SettledAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("TotalPaidAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FloorId");
+
+                    b.HasIndex("PricingRuleId");
+
+                    b.HasIndex("ReservationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ParkingSessions_OnePerReservation")
+                        .HasFilter("[ReservationId] IS NOT NULL");
+
+                    b.HasIndex("VehicleId");
+
+                    b.HasIndex("GarageId", "PlateNormalized")
+                        .IsUnique()
+                        .HasFilter("[ActualExitUtc] IS NULL AND [PlateNormalized] IS NOT NULL");
+
+                    b.HasIndex("CustomerId", "Status", "ActualEntryUtc");
+
+                    b.HasIndex("GarageId", "ActualEntryUtc", "Status");
+
+                    b.ToTable("ParkingSessions");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("CardBrand")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CardLast4")
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<byte>("Channel")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("ConfirmedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("OriginalPaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ParkingSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("PaymentMethod")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("ProviderName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ProviderTransactionId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<byte>("Purpose")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid?>("RecordedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("SavedPaymentMethodId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("OriginalPaymentId");
+
+                    b.HasIndex("ParkingSessionId");
+
+                    b.HasIndex("RecordedByUserId");
+
+                    b.HasIndex("ReservationId");
+
+                    b.HasIndex("SavedPaymentMethodId");
+
+                    b.HasIndex("GarageId", "Status", "ConfirmedAtUtc");
+
+                    b.HasIndex("ProviderName", "ProviderTransactionId", "Purpose")
+                        .IsUnique()
+                        .HasFilter("[ProviderName] IS NOT NULL AND [ProviderTransactionId] IS NOT NULL");
+
+                    b.ToTable("Payments");
+                });
+
+            modelBuilder.Entity("Car_House.Models.PricingRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("BillingMode")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<decimal?>("DailyMaxRate")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<byte>("DepositType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("DepositValue")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveToUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FreeCancellationWindowMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("LateCancellationFeePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("PartialHourRate")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GarageId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PricingRules_ActivePerGarage")
+                        .HasFilter("[IsActive] = 1");
+
+                    b.ToTable("PricingRules");
                 });
 
             modelBuilder.Entity("Car_House.Models.RefreshToken", b =>
@@ -393,7 +928,23 @@ namespace Car_House.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("CapacityHoldEndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CheckedInAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ConfirmedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -401,6 +952,13 @@ namespace Car_House.Migrations
 
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("DepositOutcome")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("DepositPaidAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<int?>("ExpectedDurationMinutes")
                         .HasColumnType("int");
@@ -416,11 +974,26 @@ namespace Car_House.Migrations
                     b.Property<Guid>("GarageId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("GraceExtendedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("GraceExtensionMinutes")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("GracePeriodEndsUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NoShowAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("PaymentDueAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("PreferredFloorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PricingRuleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PricingSnapshotJson")
                         .IsRequired()
@@ -431,9 +1004,19 @@ namespace Car_House.Migrations
                         .HasMaxLength(24)
                         .HasColumnType("nvarchar(24)");
 
+                    b.Property<decimal>("RefundedAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime?>("RefundedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("RequiredDepositAmount")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<byte>("ReservationType")
+                        .HasColumnType("tinyint");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -444,19 +1027,30 @@ namespace Car_House.Migrations
                     b.Property<DateTime>("ScheduledStartUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
                     b.Property<Guid>("VehicleId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerId");
+                    b.HasIndex("CancelledByUserId");
 
-                    b.HasIndex("GarageId");
+                    b.HasIndex("PreferredFloorId");
+
+                    b.HasIndex("PricingRuleId");
 
                     b.HasIndex("ReferenceCode")
                         .IsUnique();
 
                     b.HasIndex("VehicleId");
+
+                    b.HasIndex("Status", "GracePeriodEndsUtc");
+
+                    b.HasIndex("CustomerId", "Status", "ScheduledStartUtc");
+
+                    b.HasIndex("GarageId", "Status", "ScheduledStartUtc", "CapacityHoldEndUtc");
 
                     b.ToTable("Reservations");
                 });
@@ -486,6 +1080,10 @@ namespace Car_House.Migrations
                     b.Property<byte>("Rating")
                         .HasColumnType("tinyint");
 
+                    b.Property<string>("Tags")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -501,11 +1099,144 @@ namespace Car_House.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("Car_House.Models.SavedPaymentMethod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CardBrand")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CardholderName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeactivatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("ExpiryMonth")
+                        .HasColumnType("tinyint");
+
+                    b.Property<short>("ExpiryYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Last4")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("ProviderName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ProviderPaymentMethodToken")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SavedPaymentMethods_DefaultPerCustomer")
+                        .HasFilter("[IsActive] = 1 AND [IsDefault] = 1");
+
+                    b.HasIndex("CustomerId", "ProviderName", "ProviderPaymentMethodToken")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
+
+                    b.ToTable("SavedPaymentMethods");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Ticket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("GarageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("IssuedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastValidatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ParkingSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ReplacedByTicketId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("TokenVersion")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GarageId");
+
+                    b.HasIndex("ReplacedByTicketId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("ParkingSessionId", "Type")
+                        .IsUnique()
+                        .HasFilter("[ParkingSessionId] IS NOT NULL AND [Status] IN (1, 2)");
+
+                    b.HasIndex("ReservationId", "Type")
+                        .IsUnique()
+                        .HasFilter("[ReservationId] IS NOT NULL AND [Status] IN (1, 2)");
+
+                    b.ToTable("Tickets");
+                });
+
             modelBuilder.Entity("Car_House.Models.Vehicle", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("BodyType")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("Color")
                         .HasMaxLength(40)
@@ -516,6 +1247,9 @@ namespace Car_House.Migrations
 
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeactivatedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -528,8 +1262,8 @@ namespace Car_House.Migrations
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Model")
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("PlateDisplay")
                         .IsRequired()
@@ -541,7 +1275,15 @@ namespace Car_House.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Vehicles_DefaultPerCustomer")
+                        .HasFilter("[IsActive] = 1 AND [IsDefault] = 1");
 
                     b.HasIndex("CustomerId", "PlateNormalized")
                         .IsUnique()
@@ -692,6 +1434,25 @@ namespace Car_House.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Car_House.Models.CustomerFavoriteGarage", b =>
+                {
+                    b.HasOne("Car_House.Models.Customer", "Customer")
+                        .WithMany("FavoriteGarages")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("FavoritedByCustomers")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Garage");
+                });
+
             modelBuilder.Entity("Car_House.Models.Employee", b =>
                 {
                     b.HasOne("Car_House.Models.Garage", "Garage")
@@ -726,7 +1487,55 @@ namespace Car_House.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Car_House.Models.AppUser", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Owner");
+
+                    b.Navigation("ReviewedByUser");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageFacility", b =>
+                {
+                    b.HasOne("Car_House.Models.Facility", "Facility")
+                        .WithMany("GarageFacilities")
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("GarageFacilities")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Garage");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageFloor", b =>
+                {
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("Floors")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Garage");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageOperatingHours", b =>
+                {
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("OperatingHours")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Garage");
                 });
 
             modelBuilder.Entity("Car_House.Models.GarageOwner", b =>
@@ -738,6 +1547,127 @@ namespace Car_House.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Notification", b =>
+                {
+                    b.HasOne("Car_House.Models.AppUser", "RecipientUser")
+                        .WithMany("Notifications")
+                        .HasForeignKey("RecipientUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("RecipientUser");
+                });
+
+            modelBuilder.Entity("Car_House.Models.ParkingSession", b =>
+                {
+                    b.HasOne("Car_House.Models.Customer", "Customer")
+                        .WithMany("ParkingSessions")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.GarageFloor", "Floor")
+                        .WithMany("ParkingSessions")
+                        .HasForeignKey("FloorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("ParkingSessions")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Car_House.Models.PricingRule", "PricingRule")
+                        .WithMany("ParkingSessions")
+                        .HasForeignKey("PricingRuleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Car_House.Models.Reservation", "Reservation")
+                        .WithOne("ParkingSession")
+                        .HasForeignKey("Car_House.Models.ParkingSession", "ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.Vehicle", "Vehicle")
+                        .WithMany("ParkingSessions")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Floor");
+
+                    b.Navigation("Garage");
+
+                    b.Navigation("PricingRule");
+
+                    b.Navigation("Reservation");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Payment", b =>
+                {
+                    b.HasOne("Car_House.Models.Customer", "Customer")
+                        .WithMany("Payments")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("Payments")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Car_House.Models.Payment", "OriginalPayment")
+                        .WithMany()
+                        .HasForeignKey("OriginalPaymentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.ParkingSession", "ParkingSession")
+                        .WithMany("Payments")
+                        .HasForeignKey("ParkingSessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.AppUser", "RecordedByUser")
+                        .WithMany()
+                        .HasForeignKey("RecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.Reservation", "Reservation")
+                        .WithMany("Payments")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.SavedPaymentMethod", "SavedPaymentMethod")
+                        .WithMany("Payments")
+                        .HasForeignKey("SavedPaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Garage");
+
+                    b.Navigation("OriginalPayment");
+
+                    b.Navigation("ParkingSession");
+
+                    b.Navigation("RecordedByUser");
+
+                    b.Navigation("Reservation");
+
+                    b.Navigation("SavedPaymentMethod");
+                });
+
+            modelBuilder.Entity("Car_House.Models.PricingRule", b =>
+                {
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("PricingRules")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Garage");
                 });
 
             modelBuilder.Entity("Car_House.Models.RefreshToken", b =>
@@ -760,6 +1690,11 @@ namespace Car_House.Migrations
 
             modelBuilder.Entity("Car_House.Models.Reservation", b =>
                 {
+                    b.HasOne("Car_House.Models.AppUser", "CancelledByUser")
+                        .WithMany()
+                        .HasForeignKey("CancelledByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Car_House.Models.Customer", "Customer")
                         .WithMany("Reservations")
                         .HasForeignKey("CustomerId")
@@ -772,15 +1707,32 @@ namespace Car_House.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Car_House.Models.GarageFloor", "PreferredFloor")
+                        .WithMany("Reservations")
+                        .HasForeignKey("PreferredFloorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.PricingRule", "PricingRule")
+                        .WithMany("Reservations")
+                        .HasForeignKey("PricingRuleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Car_House.Models.Vehicle", "Vehicle")
                         .WithMany("Reservations")
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("CancelledByUser");
+
                     b.Navigation("Customer");
 
                     b.Navigation("Garage");
+
+                    b.Navigation("PreferredFloor");
+
+                    b.Navigation("PricingRule");
 
                     b.Navigation("Vehicle");
                 });
@@ -799,9 +1751,60 @@ namespace Car_House.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Car_House.Models.ParkingSession", "ParkingSession")
+                        .WithOne("Review")
+                        .HasForeignKey("Car_House.Models.Review", "ParkingSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Customer");
 
                     b.Navigation("Garage");
+
+                    b.Navigation("ParkingSession");
+                });
+
+            modelBuilder.Entity("Car_House.Models.SavedPaymentMethod", b =>
+                {
+                    b.HasOne("Car_House.Models.Customer", "Customer")
+                        .WithMany("SavedPaymentMethods")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Ticket", b =>
+                {
+                    b.HasOne("Car_House.Models.Garage", "Garage")
+                        .WithMany("Tickets")
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Car_House.Models.ParkingSession", "ParkingSession")
+                        .WithMany("Tickets")
+                        .HasForeignKey("ParkingSessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.Ticket", "ReplacedByTicket")
+                        .WithMany()
+                        .HasForeignKey("ReplacedByTicketId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Car_House.Models.Reservation", "Reservation")
+                        .WithMany("Tickets")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Garage");
+
+                    b.Navigation("ParkingSession");
+
+                    b.Navigation("ReplacedByTicket");
+
+                    b.Navigation("Reservation");
                 });
 
             modelBuilder.Entity("Car_House.Models.Vehicle", b =>
@@ -874,25 +1877,63 @@ namespace Car_House.Migrations
 
                     b.Navigation("GarageOwnerProfile");
 
+                    b.Navigation("Notifications");
+
                     b.Navigation("RefreshTokens");
                 });
 
             modelBuilder.Entity("Car_House.Models.Customer", b =>
                 {
+                    b.Navigation("FavoriteGarages");
+
+                    b.Navigation("ParkingSessions");
+
+                    b.Navigation("Payments");
+
                     b.Navigation("Reservations");
 
                     b.Navigation("Reviews");
 
+                    b.Navigation("SavedPaymentMethods");
+
                     b.Navigation("Vehicles");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Facility", b =>
+                {
+                    b.Navigation("GarageFacilities");
                 });
 
             modelBuilder.Entity("Car_House.Models.Garage", b =>
                 {
                     b.Navigation("Employees");
 
+                    b.Navigation("FavoritedByCustomers");
+
+                    b.Navigation("Floors");
+
+                    b.Navigation("GarageFacilities");
+
+                    b.Navigation("OperatingHours");
+
+                    b.Navigation("ParkingSessions");
+
+                    b.Navigation("Payments");
+
+                    b.Navigation("PricingRules");
+
                     b.Navigation("Reservations");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("Car_House.Models.GarageFloor", b =>
+                {
+                    b.Navigation("ParkingSessions");
+
+                    b.Navigation("Reservations");
                 });
 
             modelBuilder.Entity("Car_House.Models.GarageOwner", b =>
@@ -900,8 +1941,40 @@ namespace Car_House.Migrations
                     b.Navigation("Garages");
                 });
 
+            modelBuilder.Entity("Car_House.Models.ParkingSession", b =>
+                {
+                    b.Navigation("Payments");
+
+                    b.Navigation("Review");
+
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("Car_House.Models.PricingRule", b =>
+                {
+                    b.Navigation("ParkingSessions");
+
+                    b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("Car_House.Models.Reservation", b =>
+                {
+                    b.Navigation("ParkingSession");
+
+                    b.Navigation("Payments");
+
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("Car_House.Models.SavedPaymentMethod", b =>
+                {
+                    b.Navigation("Payments");
+                });
+
             modelBuilder.Entity("Car_House.Models.Vehicle", b =>
                 {
+                    b.Navigation("ParkingSessions");
+
                     b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618

@@ -79,6 +79,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
                 .HasFilter("[IsActive] = 1");
 
             entity.HasIndex(v => v.CustomerId)
+                .HasDatabaseName("UX_Vehicles_DefaultPerCustomer")
                 .IsUnique()
                 .HasFilter("[IsActive] = 1 AND [IsDefault] = 1");
         });
@@ -86,6 +87,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
         builder.Entity<PricingRule>(entity =>
         {
             entity.HasIndex(p => p.GarageId)
+                .HasDatabaseName("UX_PricingRules_ActivePerGarage")
                 .IsUnique()
                 .HasFilter("[IsActive] = 1");
         });
@@ -93,6 +95,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
         builder.Entity<ParkingSession>(entity =>
         {
             entity.HasIndex(ps => ps.ReservationId)
+                .HasDatabaseName("UX_ParkingSessions_OnePerReservation")
                 .IsUnique()
                 .HasFilter("[ReservationId] IS NOT NULL");
 
@@ -119,6 +122,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
                 .HasFilter("[IsActive] = 1");
 
             entity.HasIndex(spm => spm.CustomerId)
+                .HasDatabaseName("UX_SavedPaymentMethods_DefaultPerCustomer")
                 .IsUnique()
                 .HasFilter("[IsActive] = 1 AND [IsDefault] = 1");
         });
