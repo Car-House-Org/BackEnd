@@ -6,9 +6,22 @@ using Car_House.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var webRootPath = string.IsNullOrWhiteSpace(builder.Environment.WebRootPath)
+    ? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")
+    : builder.Environment.WebRootPath;
+
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "avatars"));
+
+if (string.IsNullOrWhiteSpace(builder.Environment.WebRootPath))
+{
+    builder.Environment.WebRootPath = webRootPath;
+    builder.Environment.WebRootFileProvider = new PhysicalFileProvider(webRootPath);
+}
 
 // Add services to the container.
 

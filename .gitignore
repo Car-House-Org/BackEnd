@@ -64,3 +64,9 @@ desktop.ini
 
 graphify-out/
 .agents/
+
+# Runtime uploaded assets (keep directory structure tracked)
+wwwroot/uploads/*
+!wwwroot/uploads/avatars/
+wwwroot/uploads/avatars/*
+!wwwroot/uploads/avatars/.gitkeep
