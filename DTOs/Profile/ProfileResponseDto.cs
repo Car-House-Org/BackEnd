@@ -31,6 +31,7 @@ public class ProfileResponseDto
     public bool? IsOwnerVerified { get; set; }
 
     // Profile screen counters
+    public int VehiclesCount { get; set; }
     public int FavoriteGaragesCount { get; set; }
     public int PaymentMethodsCount { get; set; }
     public int UnreadNotificationsCount { get; set; }

@@ -2,6 +2,7 @@
 @accessToken = YOUR_ACCESS_TOKEN
 @refreshToken = YOUR_REFRESH_TOKEN
 @paymentMethodId = 00000000-0000-0000-0000-000000000000
+@vehicleId = 00000000-0000-0000-0000-000000000000
 @garageId = 00000000-0000-0000-0000-000000000000
 @notificationId = 00000000-0000-0000-0000-000000000000
 
@@ -136,4 +137,48 @@ Authorization: Bearer {{accessToken}}
 
 ###
 PATCH {{Car_House_HostAddress}}/api/profile/notifications/read-all
+Authorization: Bearer {{accessToken}}
+
+### 17. List My Saved Vehicles
+GET {{Car_House_HostAddress}}/api/vehicles
+Authorization: Bearer {{accessToken}}
+
+### 18. Get Single Vehicle By ID
+GET {{Car_House_HostAddress}}/api/vehicles/{{vehicleId}}
+Authorization: Bearer {{accessToken}}
+
+### 19. Add New Vehicle (Supports Arabic or Latin plates; BodyType accepts 1..7 or "Sedan", "Suv", etc.)
+POST {{Car_House_HostAddress}}/api/vehicles
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "plateNumber": "س م ر ١٤٨٢",
+  "make": "Hyundai",
+  "model": "Elantra CN7",
+  "color": "Grey",
+  "bodyType": "Sedan",
+  "setAsDefault": true
+}
+
+### 20. Edit Saved Vehicle
+PUT {{Car_House_HostAddress}}/api/vehicles/{{vehicleId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "plateNumber": "س م ر 1482",
+  "make": "Hyundai",
+  "model": "Elantra CN7",
+  "color": "Dark Grey",
+  "bodyType": "Sedan",
+  "setAsDefault": true
+}
+
+### 21. Set Default Vehicle
+PATCH {{Car_House_HostAddress}}/api/vehicles/{{vehicleId}}/default
+Authorization: Bearer {{accessToken}}
+
+### 22. Delete Vehicle (Soft-deletes & promotes next active vehicle if default)
+DELETE {{Car_House_HostAddress}}/api/vehicles/{{vehicleId}}
 Authorization: Bearer {{accessToken}}

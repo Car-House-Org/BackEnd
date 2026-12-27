@@ -470,11 +470,15 @@ public class ProfileService : IProfileService
             ? char.ToUpperInvariant(firstName[0]).ToString()
             : (!string.IsNullOrEmpty(user.FullName) ? char.ToUpperInvariant(user.FullName[0]).ToString() : "?");
 
+        var vehiclesCount = 0;
         var favoriteCount = 0;
         var paymentMethodsCount = 0;
 
         if (user.CustomerProfile is not null)
         {
+            vehiclesCount = await dbContext.Vehicles
+                .CountAsync(v => v.CustomerId == user.CustomerProfile.Id && v.IsActive);
+
             favoriteCount = await dbContext.CustomerFavoriteGarages
                 .CountAsync(f => f.CustomerId == user.CustomerProfile.Id);
 
@@ -506,6 +510,7 @@ public class ProfileService : IProfileService
             Roles = roles,
             BusinessName = user.GarageOwnerProfile?.BusinessName,
             IsOwnerVerified = user.GarageOwnerProfile?.IsVerified,
+            VehiclesCount = vehiclesCount,
             FavoriteGaragesCount = favoriteCount,
             PaymentMethodsCount = paymentMethodsCount,
             UnreadNotificationsCount = unreadNotificationsCount,
